@@ -305,26 +305,34 @@ button:active { transform: scale(.97); }
 <main class="wrap">
   <header class="top"><div class="brand">LEVEL<span>UP</span></div><div class="date" id="today"></div></header>
   <section class="hero">
-    <div class="hero-top"><div><div class="eyebrow">Твой личный прогресс</div><div class="level">Уровень <span id="level">1</span></div><div class="sub">Каждый маленький шаг приближает к большой цели.</div></div><div class="xp"><span id="xp">0</span> XP<br><span class="sub">твой опыт</span></div></div>
-    <div class="hero-top">
-  <div>
-    <div class="eyebrow">Твой личный прогресс</div>
-    <div class="level">Уровень <span id="level">1</span></div>
-    <div class="sub">Каждый маленький шаг приближает к большой цели.</div>
+  <div class="hero-top">
+    <div>
+      <div class="eyebrow">Твой личный прогресс</div>
+      <div class="level">Уровень <span id="level">1</span></div>
+      <div class="sub">Каждый маленький шаг приближает к большой цели.</div>
+    </div>
+
+    <img
+      src="https://i.postimg.cc/FF2fvxJx/IMG-2284.jpg"
+      alt="Rei Ayanami"
+      style="width:85px;height:130px;object-fit:contain;flex-shrink:0;"
+    >
+
+    <div class="xp">
+      <span id="xp">0</span> XP<br>
+      <span class="sub">твой опыт</span>
+    </div>
   </div>
 
-  <img
-    src="https://i.postimg.cc/FF2fvxJx/IMG-2284.jpg"
-    alt="Rei Ayanami"
-    style="width:75px;height:115px;object-fit:contain;flex-shrink:0;"
-
-  <div class="xp">
-    <span id="xp">0</span> XP<br>
-    <span class="sub">твой опыт</span>
+  <div class="bar">
+    <div class="fill" id="progress"></div>
   </div>
-</div>
-    <div class="bar"><div class="fill" id="progress"></div></div><div class="barline"><span id="progressText">0 / 100 XP до следующего уровня</span><span id="percent">0%</span></div>
-  </section>
+
+  <div class="barline">
+    <span id="progressText">0 / 100 XP до следующего уровня</span>
+    <span id="percent">0%</span>
+  </div>
+</section>
   <section class="stats">
     <div class="stat"><b id="todayCount">0</b><span>Задач сегодня</span></div>
     <div class="stat"><b id="streak">0</b><span>Дней подряд</span></div>
