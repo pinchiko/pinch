@@ -312,7 +312,7 @@ button:active { transform: scale(.97); }
 </main>
 <script>
 const KEY='levelup_v1';
-const defaults=['Пройтись пешком','Сделать тренировку','Учиться 30 минут','Заниматься дизайном','Выпить достаточно воды','Лечь спать вовремя'];
+const defaults=['Пройтись пешком','Сделать тренировку','Заниматься дизайном','Лечь спать вовремя'];
 const todayKey=()=>new Date().toLocaleDateString('en-CA');
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||{xp:0,total:0,streak:0,lastDay:'',tasks:[]}}catch(e){data={xp:0,total:0,streak:0,lastDay:'',tasks:[]}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
