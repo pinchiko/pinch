@@ -278,7 +278,28 @@ button:active { transform: scale(.97); }
   .directions { grid-template-columns: 1fr; }
   .level { font-size: 36px; }
 }
+.hero {
+  position: relative;
+  overflow: hidden;
+}
 
+.rei-character {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  width: 125px;
+  height: 190px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.rei-character img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 0 12px rgba(131, 201, 224, 0.5));
+}
 </style>
 </head>
 <body>
