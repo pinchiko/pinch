@@ -284,20 +284,30 @@ button:active { transform: scale(.97); }
 }
 
 .rei-portrait {
-  width: 55px;
-  height: 90px;
-  flex: 0 0 55px;
+  display: block;
+  width: 90px;
+  height: 145px;
+  flex: 0 0 90px;
   object-fit: contain;
   object-position: center;
-  border-radius: 8px;
-  align-self: center;
+  border-radius: 10px;
+}
+
+.hero-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-top {
+  align-items: center;
+  gap: 8px;
 }
 
 @media (max-width: 560px) {
   .rei-portrait {
-    width: 45px;
-    height: 75px;
-    flex-basis: 45px;
+    width: 75px;
+    height: 120px;
+    flex-basis: 75px;
   }
 </style>
 </head>
