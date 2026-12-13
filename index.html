@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10120f">
+<title>LEVEL UP</title>
+<style>
+:root{color-scheme:dark;--bg:#10120f;--panel:#191d17;--panel2:#20251d;--line:#30382b;--green:#a5ff72;--muted:#9ba494;--text:#f2f5ee;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#26331e 0,transparent 35%),var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{width:min(920px,100%);margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{font-weight:900;letter-spacing:3px;font-size:20px}.brand span{color:var(--green)}.date{color:var(--muted);font-size:13px}
+.hero,.card{background:linear-gradient(145deg,#1d2419,#171a15);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 12px 35px #0002}.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.level{font-size:42px;font-weight:900;line-height:1.1;margin:7px 0}.sub{color:var(--muted);font-size:14px}.xp{text-align:right;font-weight:800;color:var(--green);white-space:nowrap}.bar{height:11px;background:#30382b;border-radius:20px;overflow:hidden;margin:20px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#78d94d,var(--green));border-radius:20px;transition:width .25s}.barline{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px}.stat b{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}h2{font-size:19px;margin:0 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 16px}.task-list{display:grid;gap:9px}.task{display:flex;align-items:center;gap:12px;padding:13px;background:var(--panel2);border:1px solid #30382b;border-radius:14px;cursor:pointer;transition:.15s}.task:has(input:checked){border-color:#6fae4e;background:#202d1a}.task input{accent-color:var(--green);width:19px;height:19px;flex-shrink:0}.task-name{flex:1}.task small{color:var(--green);font-weight:700}.task.done .task-name{text-decoration:line-through;color:var(--muted)}
+.add{display:flex;gap:9px;margin-top:14px}.add input{min-width:0;flex:1;background:#10130f;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:inherit;outline:none}.add input:focus{border-color:var(--green)}button{border:0;border-radius:12px;padding:0 18px;background:var(--green);color:#14200d;font-weight:900;font-size:15px;cursor:pointer}button:active{transform:scale(.97)}.directions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.direction{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--panel2)}.direction strong{display:block;margin-bottom:4px}.direction span{font-size:13px;color:var(--muted)}.footer{color:#70796b;text-align:center;font-size:12px;margin-top:25px}
+@media(max-width:560px){.wrap{padding:20px 14px 40px}.hero,.card{padding:18px;border-radius:18px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:22px}.directions{grid-template-columns:1fr}.level{font-size:36px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand">LEVEL<span>UP</span></div><div class="date" id="today"></div></header>
+  <section class="hero">
+    <div class="hero-top"><div><div class="eyebrow">Твой личный прогресс</div><div class="level">Уровень <span id="level">1</span></div><div class="sub">Каждый маленький шаг приближает к большой цели.</div></div><div class="xp"><span id="xp">0</span> XP<br><span class="sub">твой опыт</span></div></div>
+    <div class="bar"><div class="fill" id="progress"></div></div><div class="barline"><span id="progressText">0 / 100 XP до следующего уровня</span><span id="percent">0%</span></div>
+  </section>
+  <section class="stats">
+    <div class="stat"><b id="todayCount">0</b><span>Задач сегодня</span></div>
+    <div class="stat"><b id="streak">0</b><span>Дней подряд</span></div>
+    <div class="stat"><b id="total">0</b><span>Всего выполнено</span></div>
+  </section>
+  <section class="card">
+    <h2>Задачи на сегодня</h2><p class="hint">Выполняй дела и получай +20 XP за каждое.</p>
+    <div class="task-list" id="tasks"></div>
+    <form class="add" id="addForm"><input id="newTask" maxlength="70" placeholder="Добавить свою задачу..." autocomplete="off"><button type="submit">Добавить</button></form>
+  </section>
+  <section class="card">
+    <h2>Твои направления</h2><p class="hint">Прокачивай разные стороны своей жизни.</p>
+    <div class="directions">
+      <div class="direction"><strong>💪 Физическая форма</strong><span>Тренировки, прогулки, питание и сон.</span></div>
+      <div class="direction"><strong>📚 Учеба и английский</strong><span>Знания, языки и новые навыки.</span></div>
+      <div class="direction"><strong>🎨 Дизайн и IT</strong><span>Практика, проекты и портфолио.</span></div>
+      <div class="direction"><strong>🌏 Путь к Китаю</strong><span>Язык, учеба и подготовка к переезду.</span></div>
+      <div class="direction"><strong>💰 Финансовая грамотность</strong><span>Копить, планировать и разбираться в деньгах.</span></div>
+    </div>
+  </section>
+  <div class="footer">LEVEL UP · Становись лучше шаг за шагом</div>
+</main>
+<script>
+const KEY='levelup_v1';
+const defaults=['Пройтись пешком','Сделать тренировку','Учиться 30 минут','Заниматься дизайном','Выпить достаточно воды','Лечь спать вовремя'];
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||{xp:0,total:0,streak:0,lastDay:'',tasks:[]}}catch(e){data={xp:0,total:0,streak:0,lastDay:'',tasks:[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function daySetup(){const day=todayKey();if(data.day!==day){data.day=day;data.tasks=defaults.map((name,i)=>({id:'d'+i,name,done:false,earned:false}));save()}}
+function render(){daySetup();document.getElementById('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});const level=Math.floor(data.xp/100)+1,within=data.xp%100;document.getElementById('level').textContent=level;document.getElementById('xp').textContent=data.xp;document.getElementById('progress').style.width=within+'%';document.getElementById('progressText').textContent=within+' / 100 XP до следующего уровня';document.getElementById('percent').textContent=within+'%';document.getElementById('todayCount').textContent=data.tasks.filter(t=>t.done).length;document.getElementById('streak').textContent=data.streak;document.getElementById('total').textContent=data.total;const list=document.getElementById('tasks');list.innerHTML='';data.tasks.forEach(task=>{const label=document.createElement('label');label.className='task'+(task.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=task.done;cb.addEventListener('change',()=>toggle(task.id,cb.checked));const name=document.createElement('span');name.className='task-name';name.textContent=task.name;const reward=document.createElement('small');reward.textContent=task.earned?'ГОТОВО':' +20 XP';label.append(cb,name,reward);list.append(label)})}
+function toggle(id,checked){const task=data.tasks.find(t=>t.id===id);if(!task)return;if(checked&&!task.earned){task.earned=true;data.xp+=20;data.total++;const day=todayKey();if(data.lastDay!==day){const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);const y=yesterday.toLocaleDateString('en-CA');data.streak=data.lastDay===y?data.streak+1:1;data.lastDay=day}}else if(!checked&&task.earned){task.earned=false;data.xp=Math.max(0,data.xp-20);data.total=Math.max(0,data.total-1)}task.done=checked;save();render()}
+document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('newTask'),name=input.value.trim();if(!name)return;data.tasks.push({id:'c'+Date.now(),name,done:false,earned:false});input.value='';save();render()});
+render();
+</script>
+</body>
+</html>
