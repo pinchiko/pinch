@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>LEVEL UP</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#10130f;--card:#1b2118;--green:#a5f35b;--muted:#929c89;--line:#303a2b}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 17px 40px;background:var(--bg);color:#f3f5ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}.logo span{color:var(--green)}
+.small{color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:18px;margin-bottom:13px}
+.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+.level{font-size:34px;font-weight:900;margin:8px 0}
+.green{color:var(--green)}
+.bar{height:9px;background:#303a2b;border-radius:20px;overflow:hidden;margin:13px 0 7px}
+.fill{height:100%;background:var(--green);width:0%;border-radius:20px;transition:.3s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+.stat b{font-size:25px;display:block;margin:7px 0 3px}
+h2{font-size:18px;margin:25px 0 13px}
+.task{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:9px}
+.check{width:25px;height:25px;border:1.5px solid #59634f;border-radius:8px;flex-shrink:0;display:grid;place-items:center}
+.task.done .check{background:var(--green);border-color:var(--green);color:#10130f}
+.task.done .taskname{text-decoration:line-through;color:#899382}
+.taskname{font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.xp{margin-left:auto;color:var(--green);font-size:12px;font-weight:800;white-space:nowrap}
+button{border:0;cursor:pointer;font:inherit}
+.add{width:100%;background:#293323;color:var(--green);border:1px dashed #647452;border-radius:14px;padding:14px;font-weight:750}
+input{width:100%;background:#11160f;color:white;border:1px solid #46513e;border-radius:12px;padding:13px;margin:7px 0 12px;font-size:15px}
+.modal{display:none;margin-top:12px}.modal.show{display:block}
+.primary{width:100%;background:var(--green);color:#10130f;border-radius:12px;padding:13px;font-weight:850}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:15px}
+.day{height:39px;border-radius:10px;background:#303a2b;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.day.active{background:var(--green);color:#10130f;font-weight:850}
+.footer{text-align:center;color:#697362;font-size:11px;margin-top:28px}
+.remove{color:#8e9888;background:none;padding:4px 2px;font-size:17px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">LEVEL <span>UP.</span></div>
+<div class="small" id="date"></div>
+</header>
+
+<section class="card">
+<div class="label">Твой прогресс</div>
+<div class="level">LEVEL <span class="green" id="level">1</span></div>
+<div><b id="xp">0</b> <span class="small">XP всего</span></div>
+<div class="bar"><div class="fill" id="bar"></div></div>
+<div class="small" id="next">0 / 100 XP до следующего уровня</div>
+</section>
+
+<div class="stats">
+<div class="stat"><div class="label">Серия</div><b>🔥 <span id="streak">0</span></b><div class="small">дней подряд</div></div>
+<div class="stat"><div class="label">Сегодня</div><b><span id="today">0</span> XP</b><div class="small">заработано сегодня</div></div>
+</div>
+
+<h2>Задачи на сегодня</h2>
+<div id="tasks"></div>
+<button class="add" onclick="toggleAdd()">＋ Добавить привычку</button>
+<div class="modal" id="modal">
+<input id="newName" maxlength="60" placeholder="Название привычки">
+<input id="newXP" type="number" min="1" max="500" placeholder="Награда XP">
+<button class="primary" onclick="addTask()">Создать привычку</button>
+</div>
+
+<h2>Эта неделя</h2>
+<section class="card">
+<div class="label">Активные дни</div>
+<div class="days" id="week"></div>
+<div class="small" style="margin-top:12px" id="weekText"></div>
+</section>
+
+<h2>Цель</h2>
+<section class="card">
+<div class="label">Твой путь к Китаю 🇨🇳</div>
+<p style="font-size:14px;line-height:1.6;color:#c5cdbf;margin-bottom:0">Каждый день китайского языка, учебы и работы над собой приближает тебя к самостоятельной жизни и поступлению.</p>
+</section>
+
+<div class="footer">BUILD YOUR FUTURE. ONE DAY AT A TIME.</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+const defaults=[
+{name:"Китайский язык · 15 минут",xp:30},
+{name:"Дизайн · 30 минут",xp:40},
+{name:"Прогулка или тренировка",xp:20},
+{name:"Меньше телефона",xp:10}
+];
+
+let data={};
+try{data=JSON.parse(localStorage.getItem("levelup_v1"))||{};}catch(e){}
+data.tasks=Array.isArray(data.tasks)?data.tasks:defaults;
+data.done=data.done||{};
+data.history=data.history||{};
+
+function save(){localStorage.setItem("levelup_v1",JSON.stringify(data));}
+function key(d=new Date()){
+return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function completedToday(){return data.done[key()]||[];}
+
+function totalXP(){
+return Object.values(data.history).reduce((a,b)=>a+(Number(b)||0),0);
+}
+
+function streak(){
+let count=0,d=new Date();
+if(!data.history[key(d)]){
+d.setDate(d.getDate()-1);
+}
+while(data.history[key(d)]!==undefined && (data.done[key(d)]||[]).length>0){
+count++;
+d.setDate(d.getDate()-1);
+}
+return count;
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function render(){
+let total=totalXP();
+let level=Math.floor(total/100)+1;
+let progress=total%100;
+
+document.getElementById("level").textContent=level;
+document.getElementById("xp").textContent=total;
+document.getElementById("bar").style.width=progress+"%";
+document.getElementById("next").textContent=progress+" / 100 XP до следующего уровня";
+document.getElementById("streak").textContent=streak();
+document.getElementById("today").textContent=data.history[key()]||0;
+document.getElementById("date").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+
+let done=completedToday();
+let tasks=document.getElementById("tasks");
+tasks.innerHTML="";
+
+data.tasks.forEach((task,i)=>{
+let el=document.createElement("div");
+el.className="task"+(done.includes(i)?" done":"");
+el.innerHTML=
+'<div class="check">'+(done.includes(i)?"✓":"")+'</div>'+
+'<div class="taskname">'+escapeHTML(task.name)+'</div>'+
+'<div class="xp">+'+Number(task.xp)+' XP</div>'+
+'<button class="remove" aria-label="Удалить привычку" onclick="removeTask('+i+')">×</button>';
+el.addEventListener("click",e=>{
+if(e.target.closest(".remove"))return;
+toggleTask(i);
+});
+tasks.appendChild(el);
+});
+
+let week=document.getElementById("week");
+week.innerHTML="";
+let names=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+let now=new Date();
+let monday=new Date(now);
+let offset=(now.getDay()+6)%7;
+monday.setDate(now.getDate()-offset);
+let active=0;
+
+for(let i=0;i<7;i++){
+let d=new Date(monday);
+d.setDate(monday.getDate()+i);
+let isActive=(data.done[key(d)]||[]).length>0;
+if(isActive)active++;
+let el=document.createElement("div");
+el.className="day"+(isActive?" active":"");
+el.textContent=names[i];
+week.appendChild(el);
+}
+document.getElementById("weekText").textContent=active+" из 7 активных дней на этой неделе";
+save();
+}
+
+function toggleTask(i){
+let today=key();
+let done=completedToday();
+if(done.includes(i)){
+done=done.filter(x=>x!==i);
+data.history[today]=Math.max(0,(data.history[today]||0)-Number(data.tasks[i].xp));
+}else{
+done.push(i);
+data.history[today]=(data.history[today]||0)+Number(data.tasks[i].xp);
+}
+data.done[today]=done;
+render();
+}
+
+function toggleAdd(){
+document.getElementById("modal").classList.toggle("show");
+}
+
+function addTask(){
+let name=document.getElementById("newName").value.trim();
+let xp=Number(document.getElementById("newXP").value);
+if(!name||!Number.isInteger(xp)||xp<1||xp>500){
+alert("Введи название и награду от 1 до 500 XP");
+return;
+}
+data.tasks.push({name,xp});
+document.getElementById("newName").value="";
+document.getElementById("newXP").value="";
+document.getElementById("modal").classList.remove("show");
+render();
+}
+
+function removeTask(i){
+if(!confirm("Удалить эту привычку?"))return;
+let today=key();
+let done=completedToday();
+if(done.includes(i)){
+data.history[today]=Math.max(0,(data.history[today]||0)-Number(data.tasks[i].xp));
+data.done[today]=done.filter(x=>x!==i);
+}
+data.tasks.splice(i,1);
+render();
+}
+
+render();
+</script>
+</body>
+</html>
