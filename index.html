@@ -283,27 +283,23 @@ button:active { transform: scale(.97); }
   overflow: hidden;
 }
 
-.rei-character {
-  position: absolute !important;
-  right: 12px !important;
-  bottom: 0 !important;
-  width: 65px !important;
-  height: 100px !important;
-  max-width: 65px !important;
-  max-height: 100px !important;
+..rei-character {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  width: 110px;
+  height: 145px;
   z-index: 3;
   pointer-events: none;
   overflow: hidden;
 }
 
 .rei-character img {
-  display: block !important;
-  width: 65px !important;
-  height: 100px !important;
-  max-width: 65px !important;
-  max-height: 100px !important;
-  object-fit: contain !important;
-  object-position: bottom !important;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 </style>
 </head>
