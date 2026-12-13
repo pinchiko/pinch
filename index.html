@@ -287,16 +287,19 @@ button:active { transform: scale(.97); }
   position: absolute;
   right: 12px;
   bottom: 0;
-  width: 70px;
+  width: 45px !important;
+  height: 70px !important;
   z-index: 3;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .rei-character img {
   display: block;
-  width: 70px;
-  height: auto;
-  max-width: none;
+  width: 45px !important;
+  height: 70px !important;
+  object-fit: contain !important;
+  object-position: bottom;
 }
 </style>
 </head>
